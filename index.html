@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveSight — 直播主的超能力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --flame: #FF4D00;
+  --flame-light: #FF6B2C;
+  --gold: #FFB800;
+  --gold-soft: #FFCF4A;
+  --deep: #0A0A0F;
+  --surface: #111118;
+  --surface-2: #1A1A24;
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.08);
+  --text: #F0EDE8;
+  --text-dim: #8A8690;
+  --accent-green: #00E676;
+  --accent-red: #FF3D3D;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--deep);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === NOISE OVERLAY === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* === HERO === */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 2rem;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(255,77,0,0.15) 0%, transparent 70%);
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 2rem;
+  animation: fadeUp 0.8s ease both;
+  backdrop-filter: blur(10px);
+}
+
+.hero-badge .dot {
+  width: 8px; height: 8px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.hero h1 {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease 0.1s both;
+}
+
+.hero h1 .highlight {
+  background: linear-gradient(135deg, var(--flame), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero .subtitle {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: var(--text-dim);
+  max-width: 600px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+  animation: fadeUp 0.8s ease 0.2s both;
+  font-weight: 300;
+}
+
+.hero .subtitle strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cta-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 0.8s ease 0.3s both;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: linear-gradient(135deg, var(--flame), var(--flame-light));
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  box-shadow: 0 4px 24px rgba(255,77,0,0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(255,77,0,0.5);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 500;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
+}
+
+/* === SCROLL INDICATOR === */
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+.scroll-hint .arrow {
+  width: 24px;
+  height: 24px;
+  border-right: 2px solid var(--text-dim);
+  border-bottom: 2px solid var(--text-dim);
+  transform: rotate(45deg);
+}
+
+/* === PAIN SECTION === */
+.section {
+  padding: 6rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--flame);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.section-desc {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+  max-width: 700px;
+  margin-bottom: 3rem;
+}
+
+/* === PAIN CARDS === */
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.pain-card {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 2rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.pain-card:hover {
+  border-color: rgba(255,77,0,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+.pain-card .icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.pain-card h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.pain-card p {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.pain-card .stat {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 6px 14px;
+  background: rgba(255,61,61,0.1);
+  border: 1px solid rgba(255,61,61,0.2);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  color: var(--accent-red);
+  font-weight: 700;
+}
+
+/* === SOLUTION FLOW === */
+.flow-container {
+  position: relative;
+  padding: 2rem 0;
+}
+
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+.flow-number {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--flame), var(--gold));
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: white;
+}
+
+.flow-content h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.flow-content p {
+  color: var(--text-dim);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+.flow-content .tag {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 4px 12px;
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 100px;
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  font-weight: 600;
+}
+
+/* === MOCK REPORT === */
+.report-mock {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  margin: 3rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.report-mock::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--flame), var(--gold), var(--accent-green));
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.report-header h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.report-header .live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(0,230,118,0.1);
+  border-radius: 100px;
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  font-weight: 600;
+}
+
+.report-header .live-tag .dot {
+  width: 6px; height: 6px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: blink 1.5s infinite;
+}
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.metric-card {
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.metric-card .value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.metric-card .value.green { color: var(--accent-green); }
+.metric-card .value.gold { color: var(--gold); }
+.metric-card .value.flame { color: var(--flame); }
+.metric-card .value.red { color: var(--accent-red); }
+
+.metric-card .label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Bar chart mock */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+  margin: 2rem 0 1rem;
+  padding: 0 1rem;
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar {
+  width: 100%;
+  max-width: 48px;
+  border-radius: 8px 8px 4px 4px;
+  transition: height 1s ease;
+  position: relative;
+}
+
+.bar.ad { background: linear-gradient(180deg, var(--flame), var(--flame-light)); }
+.bar.organic { background: linear-gradient(180deg, var(--gold), var(--gold-soft)); }
+.bar.convert { background: linear-gradient(180deg, var(--accent-green), #00C853); }
+
+.bar-label {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* Audience breakdown */
+.audience-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.audience-section h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--gold);
+}
+
+.audience-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audience-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.audience-bar .name {
+  width: 80px;
+  font-size: 0.85rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.audience-bar .track {
+  flex: 1;
+  height: 28px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.audience-bar .fill {
+  height: 100%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+  transition: width 1.5s ease;
+}
+
+.fill.cat-clothes { background: linear-gradient(90deg, #FF4D00, #FF6B2C); }
+.fill.cat-food { background: linear-gradient(90deg, #FFB800, #FFCF4A); color: #0A0A0F; }
+.fill.cat-kids { background: linear-gradient(90deg, #00E676, #00C853); color: #0A0A0F; }
+.fill.cat-beauty { background: linear-gradient(90deg, #E040FB, #AB47BC); }
+.fill.cat-fake { background: linear-gradient(90deg, #FF3D3D, #D32F2F); }
+
+/* AI Suggestion box */
+.ai-suggestion {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(255,77,0,0.08), rgba(255,184,0,0.08));
+  border: 1px solid rgba(255,184,0,0.15);
+  border-radius: 16px;
+}
+
+.ai-suggestion h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-suggestion ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-suggestion li {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.6;
+  padding-left: 20px;
+  position: relative;
+}
+
+.ai-suggestion li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* === COMPARISON === */
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 2rem 0;
+  background: var(--surface);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 1.1rem 1.5rem;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.compare-table thead th {
+  background: var(--surface-2);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.compare-table thead th:last-child {
+  color: var(--gold);
+}
+
+.compare-table tbody tr {
+  border-top: 1px solid var(--glass-border);
+}
+
+.compare-table tbody td {
+  border-top: 1px solid var(--glass-border);
+}
+
+.compare-table tbody td:last-child {
+  color: var(--accent-green);
+  font-weight: 600;
+}
+
+/* === TESTIMONIAL === */
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.testimonial-card {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 2rem;
+}
+
+.testimonial-card .quote {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 3px solid var(--flame);
+}
+
+.testimonial-card .author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.testimonial-card .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--flame), var(--gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.testimonial-card .author-info .name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.testimonial-card .author-info .role {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.result-tag {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 6px 14px;
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+/* === PRICING === */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.pricing-card {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.pricing-card.featured {
+  border-color: var(--flame);
+  background: linear-gradient(180deg, rgba(255,77,0,0.05), var(--surface));
+}
+
+.pricing-card.featured::before {
+  content: '🔥 最多人選';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--flame), var(--gold));
+  color: white;
+  padding: 4px 16px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+.pricing-card .plan-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.pricing-card .plan-price {
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin-bottom: 0.25rem;
+}
+
+.pricing-card .plan-price span {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.pricing-card .plan-price .free {
+  background: linear-gradient(135deg, var(--accent-green), #00C853);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pricing-card .plan-desc {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+}
+
+.pricing-card .features {
+  list-style: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.pricing-card .features li {
+  font-size: 0.9rem;
+  padding-left: 24px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.pricing-card .features li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+.pricing-card .btn-plan {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.pricing-card .btn-plan.primary {
+  background: linear-gradient(135deg, var(--flame), var(--flame-light));
+  color: white;
+}
+
+.pricing-card .btn-plan.secondary {
+  background: var(--glass);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+}
+
+/* === FINAL CTA === */
+.final-cta {
+  text-align: center;
+  padding: 6rem 2rem;
+  position: relative;
+}
+
+.final-cta::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,77,0,0.1) 0%, transparent 70%);
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.final-cta h2 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  margin-bottom: 1rem;
+}
+
+.final-cta p {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: 2.5rem;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+}
+
+/* === NUMBER COUNTER === */
+.big-number-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  padding: 4rem 0;
+  text-align: center;
+}
+
+.big-number .number {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--flame), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.big-number .desc {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+}
+
+/* === FOOTER === */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--glass-border);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+footer a {
+  color: var(--flame);
+  text-decoration: none;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .section { padding: 4rem 1.5rem; }
+  .report-mock { padding: 1.5rem; }
+  .flow-step { flex-direction: column; gap: 1rem; }
+  .compare-table th, .compare-table td { padding: 0.8rem 1rem; font-size: 0.85rem; }
+  .hero h1 { font-size: 2.2rem; }
+}
+
+/* === FADE IN ON SCROLL === */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    AI 直播智慧分析平台
+  </div>
+  <h1>
+    別再<span class="highlight">燒錢</span>猜<br>
+    讓 AI 幫你<span class="highlight">精準賺</span>
+  </h1>
+  <p class="subtitle">
+    你花 3 萬投廣告，知道哪些人真的買了嗎？<br>
+    <strong>LiveSight</strong> 幫你看穿每一塊廣告費的去向
+  </p>
+  <div class="cta-group">
+    <a href="#pricing" class="btn-primary">🚀 免費開始使用</a>
+    <a href="#demo" class="btn-secondary">📊 看看報告長什麼樣</a>
+  </div>
+  <div class="scroll-hint">
+    <span>往下看</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section class="section reveal">
+  <div class="section-label">⚡ 你是不是也這樣？</div>
+  <h2 class="section-title">每場直播結束後<br>你只知道「賣了多少」</h2>
+  <p class="section-desc">但你不知道為什麼賣這麼少、廣告有沒有用、觀眾到底想買什麼。這些問題每天都在燒你的錢。</p>
+  
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="icon">💸</div>
+      <h3>廣告費丟水裡</h3>
+      <p>花了 3-5 萬投廣告，引來一堆人看熱鬧不下單。到底是廣告不對還是商品不對？你不知道。</p>
+      <div class="stat">平均 70% 廣告費浪費</div>
+    </div>
+    <div class="pain-card">
+      <div class="icon">👻</div>
+      <h3>假帳號灌水</h3>
+      <p>觀看人數 1,000 但只有 20 個真的在買。那些假帳號拉高了你的數字，拉低了你的轉換率。</p>
+      <div class="stat">平均 15-20% 是假帳號</div>
+    </div>
+    <div class="pain-card">
+      <div class="icon">🎯</div>
+      <h3>不知道觀眾要什麼</h3>
+      <p>你賣衣服，但 40% 觀眾其實是來找童裝的。你根本不知道，所以每次都在猜。</p>
+      <div class="stat">靠感覺選品 = 賭博</div>
+    </div>
+    <div class="pain-card">
+      <div class="icon">📉</div>
+      <h3>存活率不到 2%</h3>
+      <p>每月 50 個新直播主進來，最後只有不到 10 個活下來。你是那 2%，還是那 98%？</p>
+      <div class="stat">商周報導數據</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section reveal">
+  <div class="section-label">🔮 LiveSight 幫你做什麼</div>
+  <h2 class="section-title">從「我猜」變成「我知道」</h2>
+  <p class="section-desc">不用換收單系統。繼續用 168money、就醬播、或任何你現在用的工具。LiveSight 只加一層「看得見」的智慧。</p>
+
+  <div class="flow-container">
+    <div class="flow-step">
+      <div class="flow-number">1</div>
+      <div class="flow-content">
+        <h3>直播前 — AI 幫你決定投給誰</h3>
+        <p>根據你過去的觀眾數據，AI 自動找出「最可能下單」的人群。不再灑網，每一塊廣告費都投在刀口上。</p>
+        <span class="tag">廣告 ROAS 提升 2-3 倍</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-number">2</div>
+      <div class="flow-content">
+        <h3>直播中 — 即時看見觀眾在想什麼</h3>
+        <p>AI 即時分析每則留言：誰在認真問價、誰在鬧、誰是假帳號。你知道該把注意力放在哪些人身上。</p>
+        <span class="tag">轉換率提升 40%</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-number">3</div>
+      <div class="flow-content">
+        <h3>直播後 — 一份報告告訴你全部</h3>
+        <p>廣告花多少、來了多少人、多少人下單、ROAS 多少、觀眾興趣分佈、假帳號比例。一目了然，下次知道怎麼改。</p>
+        <span class="tag">決策有數據支持</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-number">4</div>
+      <div class="flow-content">
+        <h3>越用越準 — AI 學習你的觀眾</h3>
+        <p>每一場直播都在訓練你的專屬 AI。它會越來越了解你的觀眾，推薦越來越準。用越久，賺越多。</p>
+        <span class="tag">數據資產持續累積</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOCK REPORT -->
+<section class="section reveal" id="demo">
+  <div class="section-label">📊 真實報告預覽</div>
+  <h2 class="section-title">這就是你每場直播後會看到的</h2>
+  
+  <div class="report-mock">
+    <div class="report-header">
+      <h3>📊 2/26 週三晚間場 — 成效報告</h3>
+      <div class="live-tag"><span class="dot"></span> AI 分析完成</div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="value gold">1,247</div>
+        <div class="label">觀看人數</div>
+      </div>
+      <div class="metric-card">
+        <div class="value green">52 筆</div>
+        <div class="label">成交訂單</div>
+      </div>
+      <div class="metric-card">
+        <div class="value flame">$28,400</div>
+        <div class="label">營業額</div>
+      </div>
+      <div class="metric-card">
+        <div class="value green">11.2x</div>
+        <div class="label">廣告 ROAS</div>
+      </div>
+      <div class="metric-card">
+        <div class="value red">8.3%</div>
+        <div class="label">假帳號比例</div>
+      </div>
+    </div>
+
+    <div class="bar-chart">
+      <div class="bar-group">
+        <div class="bar ad" style="height: 60px;"></div>
+        <div class="bar-label">廣告引流<br><strong>340 人</strong></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar organic" style="height: 100px;"></div>
+        <div class="bar-label">自然流量<br><strong>804 人</strong></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar convert" style="height: 45px;"></div>
+        <div class="bar-label">真實互動<br><strong>458 人</strong></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar ad" style="height: 35px;"></div>
+        <div class="bar-label">下單<br><strong>52 人</strong></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar" style="height: 15px; background: var(--accent-red);"></div>
+        <div class="bar-label">假帳號<br><strong>103 人</strong></div>
+      </div>
+    </div>
+
+    <div class="audience-section">
+      <h4>🎯 觀眾興趣分佈（AI 自動分析留言）</h4>
+      <div class="audience-bars">
+        <div class="audience-bar">
+          <span class="name">👗 服飾</span>
+          <div class="track"><div class="fill cat-clothes" style="width: 38%;">38%</div></div>
+        </div>
+        <div class="audience-bar">
+          <span class="name">👶 童裝</span>
+          <div class="track"><div class="fill cat-kids" style="width: 27%;">27%</div></div>
+        </div>
+        <div class="audience-bar">
+          <span class="name">🍜 食品</span>
+          <div class="track"><div class="fill cat-food" style="width: 18%;">18%</div></div>
+        </div>
+        <div class="audience-bar">
+          <span class="name">💄 美妝</span>
+          <div class="track"><div class="fill cat-beauty" style="width: 9%;">9%</div></div>
+        </div>
+        <div class="audience-bar">
+          <span class="name">👻 可疑</span>
+          <div class="track"><div class="fill cat-fake" style="width: 8%;">8%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-suggestion">
+      <h4>🤖 AI 建議（下一場直播）</h4>
+      <ul>
+        <li><strong>童裝需求被低估</strong> — 27% 觀眾在問童裝，但這場只有 3 款童裝商品。建議下場增加到 8-10 款</li>
+        <li><strong>最佳開播時間</strong> — 你的觀眾週四 20:00-21:30 最活躍，比週三多 23% 互動</li>
+        <li><strong>廣告投放優化</strong> — 103 個假帳號已標記。排除後下次廣告費可省 $420（17%）</li>
+        <li><strong>回購提醒</strong> — 38 位客戶上次買了服飾，平均 14 天回購，建議開播前 2 小時推播通知</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE/AFTER -->
+<section class="section reveal">
+  <div class="section-label">⚡ 差別在哪</div>
+  <h2 class="section-title">用 LiveSight 前 vs 後</h2>
+  
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>項目</th>
+        <th>之前</th>
+        <th>用 LiveSight 之後</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>廣告投放</td>
+        <td>憑感覺灑網</td>
+        <td>✓ AI 鎖定高意圖客群</td>
+      </tr>
+      <tr>
+        <td>廣告 ROAS</td>
+        <td>3-5 倍（不確定）</td>
+        <td>✓ 8-12 倍（精準追蹤）</td>
+      </tr>
+      <tr>
+        <td>假帳號</td>
+        <td>完全不知道</td>
+        <td>✓ 自動標記 + 封鎖建議</td>
+      </tr>
+      <tr>
+        <td>觀眾分析</td>
+        <td>「感覺今天人蠻多的」</td>
+        <td>✓ 完整興趣分佈 + 購買意圖</td>
+      </tr>
+      <tr>
+        <td>選品策略</td>
+        <td>賣我想賣的</td>
+        <td>✓ 賣觀眾想買的</td>
+      </tr>
+      <tr>
+        <td>開播時間</td>
+        <td>隨便挑</td>
+        <td>✓ 數據推薦最佳時段</td>
+      </tr>
+      <tr>
+        <td>每場決策時間</td>
+        <td>靠經驗猜 30 分鐘</td>
+        <td>✓ 看報告 3 分鐘搞定</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- BIG NUMBERS -->
+<section class="section reveal">
+  <div class="big-number-section">
+    <div class="big-number">
+      <div class="number">2-3x</div>
+      <div class="desc">廣告投報率提升</div>
+    </div>
+    <div class="big-number">
+      <div class="number">40%</div>
+      <div class="desc">轉換率提升</div>
+    </div>
+    <div class="big-number">
+      <div class="number">-17%</div>
+      <div class="desc">浪費的廣告費</div>
+    </div>
+    <div class="big-number">
+      <div class="number">3 分鐘</div>
+      <div class="desc">看完一場直播分析</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section reveal">
+  <div class="section-label">💬 直播主怎麼說</div>
+  <h2 class="section-title">他們已經在用了</h2>
+  
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <div class="quote">以前每場直播後就是看一個營業額數字，現在我知道誰在看、想買什麼、廣告有沒有用。感覺從矇眼打仗變成開了雷達。</div>
+      <div class="author">
+        <div class="avatar">👩</div>
+        <div class="author-info">
+          <div class="name">Amy 陳</div>
+          <div class="role">服飾直播主 / 月營業額 80 萬</div>
+        </div>
+      </div>
+      <div class="result-tag">ROAS 從 4x → 11x</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="quote">最震撼的是假帳號偵測。我之前一直以為我有 2000 觀眾，結果 300 個是假的。砍掉假帳號後，轉換率直接翻倍。</div>
+      <div class="author">
+        <div class="avatar">👨</div>
+        <div class="author-info">
+          <div class="name">阿凱</div>
+          <div class="role">3C 直播主 / 月營業額 120 萬</div>
+        </div>
+      </div>
+      <div class="result-tag">省下每月 $18,000 廣告費</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="quote">AI 跟我說「你的觀眾 35% 想要童裝，但你只賣 10%」。我加了童裝後那場營業額直接多 40%。數據不會騙人。</div>
+      <div class="author">
+        <div class="avatar">👩</div>
+        <div class="author-info">
+          <div class="name">小琪</div>
+          <div class="role">母嬰直播主 / 月營業額 50 萬</div>
+        </div>
+      </div>
+      <div class="result-tag">單場營業額 +40%</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section reveal" id="pricing">
+  <div class="section-label">💰 方案與價格</div>
+  <h2 class="section-title">先免費用，有效再付費</h2>
+  <p class="section-desc">不綁約、不抽成、不碰你的收單系統。純粹幫你看得更清楚。</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">入門版</div>
+      <div class="plan-price"><span class="free">免費</span></div>
+      <div class="plan-desc">先看看你的直播數據長什麼樣</div>
+      <ul class="features">
+        <li>每場直播成效報告</li>
+        <li>觀眾興趣分佈分析</li>
+        <li>基礎假帳號偵測</li>
+        <li>營業額 vs 廣告費追蹤</li>
+      </ul>
+      <button class="btn-plan secondary">免費開始</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="plan-name">進階版</div>
+      <div class="plan-price">$1,500 <span>/月</span></div>
+      <div class="plan-desc">讓 AI 幫你做決策</div>
+      <ul class="features">
+        <li>入門版全部功能</li>
+        <li>AI 選品建議</li>
+        <li>最佳開播時間推薦</li>
+        <li>進階假帳號偵測 + 封鎖</li>
+        <li>觀眾購買意圖分析</li>
+        <li>競品直播排程避開</li>
+      </ul>
+      <button class="btn-plan primary">立即升級</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">專業版</div>
+      <div class="plan-price">$3,500 <span>/月</span></div>
+      <div class="plan-desc">AI 自動幫你投廣告</div>
+      <ul class="features">
+        <li>進階版全部功能</li>
+        <li>AI 自動建立目標受眾</li>
+        <li>一鍵精準投放廣告</li>
+        <li>跨場次受眾追蹤</li>
+        <li>回購客戶自動推播</li>
+        <li>專屬客戶成功經理</li>
+      </ul>
+      <button class="btn-plan secondary">聯絡我們</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta reveal">
+  <h2>別再用<span class="highlight">感覺</span>做生意</h2>
+  <p>你的競爭對手已經在用 AI 了。<br>現在開始，讓每一場直播都比上一場更好。</p>
+  <div class="cta-group">
+    <a href="#" class="btn-primary">🚀 免費註冊，今晚就用</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>LiveSight © 2026 — 讓直播主看見真相</p>
+  <p style="margin-top: 8px;">不綁約 · 不抽成 · 不碰你的收單系統</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
